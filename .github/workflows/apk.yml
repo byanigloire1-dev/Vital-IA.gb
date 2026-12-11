@@ -1,0 +1,26 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "8.9"
+      - run: |
+          unzip -o Vital.zip
+          mkdir -p src/main/assets
+          curl -fL -o m.zip https://alphacephei.com/vosk/models/vosk-model-small-fr-0.22.zip
+          unzip -q m.zip -d src/main/assets
+          mv src/main/assets/vosk-model-small-fr-0.22 src/main/assets/model-fr
+          echo 1 > src/main/assets/model-fr/uuid
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Vital
+          path: build/outputs/apk/debug/*.apk
